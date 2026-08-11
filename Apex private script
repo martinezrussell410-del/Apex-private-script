@@ -1,0 +1,115 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local player = Players.LocalPlayer
+local remote = ReplicatedStorage:WaitForChild("AutoFarmAction")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "AutoFarmGUI"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(310, 270)
+main.Position = UDim2.fromScale(0.5, 0.5)
+main.AnchorPoint = Vector2.new(0.5, 0.5)
+main.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
+main.BorderSizePixel = 0
+main.Parent = gui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 18)
+mainCorner.Parent = main
+
+local stroke = Instance.new("UIStroke")
+stroke.Thickness = 1
+stroke.Transparency = 0.5
+stroke.Parent = main
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -30, 0, 45)
+title.Position = UDim2.fromOffset(15, 12)
+title.BackgroundTransparency = 1
+title.Text = "MUSCLE FARM"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextSize = 23
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = main
+
+local subtitle = Instance.new("TextLabel")
+subtitle.Size = UDim2.new(1, -30, 0, 20)
+subtitle.Position = UDim2.fromOffset(15, 47)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "Automatic training system"
+subtitle.TextColor3 = Color3.fromRGB(150, 150, 155)
+subtitle.TextSize = 12
+subtitle.Font = Enum.Font.Gotham
+subtitle.TextXAlignment = Enum.TextXAlignment.Left
+subtitle.Parent = main
+
+local function createButton(text, y)
+	local button = Instance.new("TextButton")
+	button.Size = UDim2.new(1, -30, 0, 45)
+	button.Position = UDim2.fromOffset(15, y)
+	button.BackgroundColor3 = Color3.fromRGB(40, 40, 46)
+	button.BorderSizePixel = 0
+	button.Text = text .. "  •  OFF"
+	button.TextColor3 = Color3.fromRGB(235, 235, 235)
+	button.TextSize = 15
+	button.Font = Enum.Font.GothamMedium
+	button.AutoButtonColor = true
+	button.Parent = main
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 11)
+	corner.Parent = button
+
+	return button
+end
+
+local punchButton = createButton("Auto Punch", 75)
+local trainButton = createButton("Auto Train", 130)
+local rebirthButton = createButton("Auto Rebirth", 185)
+
+local states = {
+	Punch = false,
+	Train = false,
+	Rebirth = false
+}
+
+local function setButton(button, name, enabled)
+	button.Text = name .. "  •  " .. (enabled and "ON" or "OFF")
+end
+
+local function toggle(button, action, name)
+	states[action] = not states[action]
+
+	setButton(button, name, states[action])
+
+	if states[action] then
+		task.spawn(function()
+			while states[action] do
+				remote:FireServer(action)
+
+				if action == "Rebirth" then
+					task.wait(1)
+				else
+					task.wait(0.2)
+				end
+			end
+		end)
+	end
+end
+
+punchButton.MouseButton1Click:Connect(function()
+	toggle(punchButton, "Punch", "Auto Punch")
+end)
+
+trainButton.MouseButton1Click:Connect(function()
+	toggle(trainButton, "Train", "Auto Train")
+end)
+
+rebirthButton.MouseButton1Click:Connect(function()
+	toggle(rebirthButton, "Rebirth", "Auto Rebirth")
+end)
